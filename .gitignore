@@ -1,0 +1,9 @@
+# 개인 산출물
+design-tone/*
+!design-tone/README.md
+*.pptx
+*.pdf
+
+# OS
+.DS_Store
+Thumbs.db
