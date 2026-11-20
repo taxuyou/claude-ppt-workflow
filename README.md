@@ -55,6 +55,32 @@ PowerPoint에서 열어서 폰트·차트만 최종 마감하면 끝.
 
 프롬프트 템플릿: [`prompts/step3-pptx-export.md`](prompts/step3-pptx-export.md)
 
+## 예제
+
+![참고 슬라이드에서 글자 크기·여백 기준을 뽑고, 그 기준으로 만든 3장짜리 덱을 편집 가능한 PPTX로 내보내는 과정](docs/demo.gif)
+
+[`example/`](example/)에 세 단계의 결과물을 하나씩 넣어 두었습니다. 참고 슬라이드와 덱의 주제("사내 도서 추천 서비스 개선안")·수치는 모두 예제용으로 만든 가상의 내용입니다.
+
+| 단계 | 파일 | 내용 |
+|---|---|---|
+| 참고 PPT | [`example/reference/`](example/reference/) | 예제용으로 만든 1장짜리 참고 슬라이드(.pptx)와 렌더 이미지 |
+| Step 1 결과 | [`example/design-tone.md`](example/design-tone.md) | 글자 크기·여백·그리드·색·강조 규칙 |
+| Step 2–3 결과 | [`example/output/`](example/output/) | 규칙대로 만든 3장짜리 `deck.pptx`(텍스트 상자·차트 객체·발표자 노트)와 렌더 이미지 |
+
+- `design-tone.md`는 Step 1 프롬프트가 요구하는 형식에 맞춰 직접 작성한 결과 예시입니다. 도구가 자동으로 추출한 결과가 아닙니다.
+- 실제 워크플로우에서는 Claude가 아티팩트 덱을 만든 뒤 pptx 스킬로 내보냅니다. 이 예제는 누구나 같은 결과를 다시 만들 수 있도록 `build_example.py`(python-pptx)가 규칙 파일을 읽어 `.pptx`를 직접 만듭니다.
+- 글꼴은 Pretendard로 지정만 되어 있고 파일에 포함하지 않았습니다. 설치되지 않은 PC에서는 다른 글꼴로 보입니다.
+
+다시 만들기:
+
+```
+pip install python-pptx
+python example/build_example.py
+```
+
+`design-tone.md` 맨 아래 JSON 값(글자 크기, 여백 등)을 바꾸고 다시 실행하면 참고 슬라이드와 덱이 함께 바뀝니다. 실행이 끝나면 두 파일을 다시 열어 여백·12단 그리드·글자 크기·색·강조 횟수가 규칙 안에 있는지 검사합니다.
+PNG는 Pretendard를 설치한 환경에서 LibreOffice로 렌더링했습니다(`soffice --headless --convert-to pdf` → `pdftoppm -png`). 이때 LibreOffice가 한글과 숫자·영문 사이에 자동으로 넣는 간격은 꺼 두었습니다.
+
 ## 팁
 
 - **레퍼런스는 1장이면 충분**: 회사 양식, 좋아하는 피칭덱 등 "톤"이 명확한 파일을 고르세요.

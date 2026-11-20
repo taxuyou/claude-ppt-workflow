@@ -4,6 +4,9 @@ design-tone/*
 *.pptx
 *.pdf
 
+# 예제 산출물은 커밋한다
+!example/**/*.pptx
+
 # OS
 .DS_Store
 Thumbs.db
