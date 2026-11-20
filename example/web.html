@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>claude-ppt-workflow</title>
+<style>
+  :root {
+    --fg: #1f2328; --sub: #6e7781; --line: #d0d7de; --soft: #f6f8fa;
+    --ok: #1a7f37; --err: #cf222e; --link: #0969da;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: #ffffff; color: var(--fg);
+    font: 16px/1.5 Pretendard, -apple-system, "Noto Sans KR", sans-serif;
+  }
+  main { max-width: 1000px; margin: 0 auto; padding: 18px 24px 20px; }
+  header { padding-bottom: 14px; }
+  h1 { margin: 0; font-size: 22px; line-height: 30px; }
+  header p { margin: 2px 0 0; color: var(--sub); }
+
+  .step { display: grid; grid-template-columns: 168px 1fr; gap: 24px; padding: 14px 0; border-top: 1px solid var(--line); }
+  .name { margin: 0 0 10px; font-size: 20px; line-height: 30px; font-weight: 700; }
+  .name span { color: var(--sub); font-weight: 400; margin-right: 6px; }
+  .muted { color: var(--sub); }
+
+  button, .btn {
+    display: inline-block; font: inherit; line-height: 24px; padding: 7px 14px; border-radius: 8px;
+    border: 1px solid var(--line); background: var(--soft); color: var(--fg); cursor: pointer; text-decoration: none;
+  }
+  button:hover, .btn:hover { border-color: var(--sub); }
+  .primary { background: var(--link); border-color: var(--link); color: #ffffff; }
+  .primary:hover { border-color: var(--fg); }
+  button:disabled, .btn.off { background: var(--soft); border-color: var(--line); color: var(--sub); cursor: default; pointer-events: none; }
+
+  /* 1단계 */
+  .s1 { display: flex; gap: 28px; align-items: flex-start; }
+  .ref { width: 256px; height: 144px; border: 1px solid var(--line); border-radius: 8px; display: block; flex: none; }
+  .rules { flex: 1; min-width: 0; }
+  .rules .cap { color: var(--sub); }
+  .rules dl { margin: 0; display: grid; grid-template-columns: 52px 1fr; row-gap: 0; line-height: 24px; }
+  .rules dt { color: var(--sub); }
+  .rules dd { margin: 0; white-space: nowrap; }
+  .chip { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin: 0 5px 0 0; vertical-align: -1px; border: 1px solid var(--line); }
+  .rules dd .c { margin-right: 14px; display: inline-block; white-space: nowrap; }
+  .mono { font-family: "DejaVu Sans Mono", ui-monospace, monospace; font-size: 15px; }
+
+  /* 2단계 */
+  .thumbs { display: grid; grid-template-columns: repeat(3, 240px); gap: 20px; }
+  .thumb { width: 240px; height: 135px; border-radius: 8px; border: 1px dashed var(--line); background: var(--soft); padding: 0; overflow: hidden; }
+  .thumb img { width: 100%; height: 100%; display: block; }
+  .thumb.ready { border: 1px solid var(--line); background: #ffffff; cursor: zoom-in; }
+  .thumb.ready:hover { border-color: var(--link); box-shadow: 0 0 0 1px var(--link); }
+  .result { margin-top: 12px; min-height: 54px; }
+  .check { font-size: 20px; line-height: 30px; font-weight: 700; }
+  .check.ok { color: var(--ok); }
+  .check.err { color: var(--err); }
+  .note a { color: var(--link); cursor: pointer; }
+  pre { margin: 8px 0 0; padding: 10px 12px; background: var(--soft); border: 1px solid var(--line); border-radius: 8px;
+        font-family: "DejaVu Sans Mono", ui-monospace, monospace; font-size: 14px; line-height: 1.5; white-space: pre-wrap; }
+
+  /* 3단계 */
+  .count { font-size: 20px; line-height: 30px; font-weight: 700; }
+
+  /* 크게 보기 */
+  #zoom { position: fixed; inset: 0; background: #ffffff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; cursor: zoom-out; }
+  #zoom[hidden] { display: none; }
+  #zoom img { width: min(calc(100vw - 24px), calc((100vh - 52px) * 16 / 9)); border: 1px solid var(--line); }
+
+  @media (max-width: 760px) {
+    main { padding: 16px; }
+    .step { grid-template-columns: 1fr; gap: 10px; }
+    .s1 { flex-direction: column; }
+    .ref { width: 100%; height: auto; aspect-ratio: 16 / 9; }
+    .thumbs { grid-template-columns: 1fr; }
+    .thumb { width: 100%; height: auto; aspect-ratio: 16 / 9; }
+    .rules dd { white-space: normal; }
+  }
+</style>
+</head>
+<body data-phase="start">
+<main>
+  <header>
+    <h1>claude-ppt-workflow</h1>
+    <p>참고 슬라이드의 디자인 기준으로 덱을 만들고, 편집 가능한 PPTX로 받습니다. (예제 내용은 모두 가상)</p>
+  </header>
+
+  <section class="step">
+    <div>
+      <h2 class="name"><span>1</span>참고 슬라이드</h2>
+      <button id="rules-btn">기준 보기</button>
+    </div>
+    <div class="s1">
+      <img class="ref" id="ref" alt="참고 슬라이드">
+      <div class="rules">
+        <div id="rules-hint" class="muted">기준 보기를 누르면 이 슬라이드에서 정한 글자 크기·여백·그리드·색·강조 기준이 나옵니다.</div>
+        <div id="rules" hidden>
+          <div class="cap">Step 1 결과 예시 · design-tone.md (직접 작성)</div>
+          <dl id="rules-list"></dl>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="step">
+    <div>
+      <h2 class="name"><span>2</span>덱 생성</h2>
+      <button id="build-btn" class="primary">덱 만들기</button>
+    </div>
+    <div>
+      <div class="thumbs" id="thumbs">
+        <button class="thumb" disabled aria-label="1쪽"></button>
+        <button class="thumb" disabled aria-label="2쪽"></button>
+        <button class="thumb" disabled aria-label="3쪽"></button>
+      </div>
+      <div class="result">
+        <div id="status" class="muted">누르면 build_example.py가 이 기준으로 3장짜리 덱을 만들고 규칙을 검사합니다.</div>
+        <div id="check" class="check" hidden></div>
+        <div id="note" class="muted note" hidden></div>
+        <pre id="log" hidden></pre>
+      </div>
+    </div>
+  </section>
+
+  <section class="step">
+    <div>
+      <h2 class="name"><span>3</span>내보내기</h2>
+      <a id="pptx" class="btn off" download="deck.pptx">PPTX 받기</a>
+    </div>
+    <div>
+      <div id="count-wait" class="muted">덱을 만들면 deck.pptx를 받을 수 있습니다.</div>
+      <div id="count" class="count" hidden></div>
+      <div id="count-sub" class="muted" hidden></div>
+    </div>
+  </section>
+</main>
+
+<div id="zoom" hidden>
+  <img id="zoom-img" alt="">
+  <div id="zoom-cap" class="muted"></div>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const post = (path) => fetch(path, { method: "POST" }).then((r) => r.json());
+const phase = (p) => { document.body.dataset.phase = p; };
+let slides = [];
+
+function el(tag, attrs = {}, text) {
+  const e = document.createElement(tag);
+  Object.assign(e, attrs);
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+
+async function init() {
+  const s = await fetch("/api/state").then((r) => r.json());
+  $("ref").src = s.reference;
+  const dl = $("rules-list");
+  for (const r of s.rules) {
+    dl.append(el("dt", {}, r.key));
+    const dd = el("dd");
+    if (r.colors) {
+      for (const c of r.colors) {
+        const item = el("span", { className: "c" });
+        const chip = el("span", { className: "chip" });
+        chip.style.background = c.hex;
+        item.append(chip, c.name + " ", el("span", { className: "mono" }, c.hex));
+        dd.append(item);
+      }
+    } else {
+      dd.textContent = r.text;
+    }
+    dl.append(dd);
+  }
+}
+
+$("rules-btn").onclick = () => {
+  const show = $("rules").hidden;
+  $("rules").hidden = !show;
+  $("rules-hint").hidden = show;
+  $("rules-btn").textContent = show ? "기준 숨기기" : "기준 보기";
+};
+
+function checkLine(b) {
+  const s = b.summary;
+  if (!b.ok || !s) return null;
+  const same = s.accents.every((n) => n === s.accents[0]);
+  const accent = same ? `강조색 슬라이드당 ${s.accents[0]}곳` : `강조색 쪽별 ${s.accents.join("·")}곳`;
+  return `규칙 검사 통과: 글자 크기 ${s.sizes.length}종 · ${accent} · 여백/그리드`;
+}
+
+$("build-btn").onclick = async () => {
+  const btn = $("build-btn");
+  btn.disabled = true;
+  btn.textContent = "만드는 중…";
+  for (const id of ["check", "note", "log"]) $(id).hidden = true;
+  $("status").hidden = false;
+  $("status").textContent = "build_example.py 실행 중…";
+  phase("building");
+  try {
+    const b = await post("/api/build");
+    $("status").textContent = "슬라이드 이미지 렌더링 중…";
+    phase("rendering");
+    const r = await post("/api/render");
+    showResult(b, r);
+  } catch (e) {
+    $("status").hidden = true;
+    $("check").hidden = false;
+    $("check").className = "check err";
+    $("check").textContent = "서버에 연결하지 못했습니다: " + e;
+  }
+  btn.disabled = false;
+  btn.textContent = "다시 만들기";
+  phase("done");
+};
+
+function showResult(b, r) {
+  $("status").hidden = true;
+  $("ref").src = r.reference;
+  slides = r.slides;
+  const thumbs = $("thumbs");
+  thumbs.replaceChildren();
+  slides.forEach((src, i) => {
+    const t = el("button", { className: "thumb ready", title: "크게 보기" });
+    t.setAttribute("aria-label", `${i + 1}쪽 크게 보기`);
+    t.append(el("img", { src, alt: `${i + 1}쪽` }));
+    t.onclick = () => zoom(i);
+    thumbs.append(t);
+  });
+
+  const line = checkLine(b);
+  $("check").hidden = false;
+  $("check").className = "check " + (line ? "ok" : "err");
+  $("check").textContent = line || "규칙 검사 실패: 아래 출력을 확인하세요";
+  $("log").textContent = "$ python build_example.py\n" + b.output;
+  $("log").hidden = !!line;
+
+  const note = $("note");
+  note.hidden = false;
+  note.replaceChildren(r.rendered
+    ? `방금 LibreOffice로 렌더링한 이미지 · 만들기 ${b.seconds}초, 렌더링 ${r.seconds}초 · `
+    : `렌더링 도구가 없어(${r.reason}) 저장소에 있는 렌더 이미지를 보여 줍니다 · `);
+  const toggle = el("a", {}, "실행 출력");
+  toggle.onclick = () => { $("log").hidden = !$("log").hidden; };
+  note.append(toggle);
+
+  if (b.deck) {
+    const d = b.deck;
+    $("pptx").href = d.url;
+    $("pptx").className = "btn primary";
+    $("count-wait").hidden = true;
+    $("count").hidden = false;
+    $("count").textContent = `편집 가능한 텍스트 상자 ${d.text_boxes}개 · 차트 객체 ${d.charts}개 · 발표자 노트 ${d.notes}장`;
+    $("count-sub").hidden = false;
+    $("count-sub").textContent = `deck.pptx · ${d.slides}장 · ${d.kb} KB · python-pptx로 파일을 다시 열어 센 값`;
+  }
+}
+
+function zoom(i) {
+  $("zoom-img").src = slides[i];
+  $("zoom-img").alt = `${i + 1}쪽`;
+  $("zoom-cap").textContent = `deck.pptx ${i + 1} / ${slides.length} · 누르면 닫힙니다`;
+  $("zoom").hidden = false;
+}
+$("zoom").onclick = () => { $("zoom").hidden = true; };
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") $("zoom").hidden = true; });
+
+init();
+</script>
+</body>
+</html>

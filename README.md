@@ -57,7 +57,7 @@ PowerPoint에서 열어서 폰트·차트만 최종 마감하면 끝.
 
 ## 예제
 
-![참고 슬라이드에서 글자 크기·여백 기준을 뽑고, 그 기준으로 만든 3장짜리 덱을 편집 가능한 PPTX로 내보내는 과정](docs/demo.gif)
+![예제 웹 화면: 참고 슬라이드의 기준을 펼치고, 덱 만들기를 눌러 3장과 규칙 검사 통과를 확인한 뒤, 슬라이드를 크게 보고 PPTX를 받는 과정](docs/demo.gif)
 
 [`example/`](example/)에 세 단계의 결과물을 하나씩 넣어 두었습니다. 참고 슬라이드와 덱의 주제("사내 도서 추천 서비스 개선안")·수치는 모두 예제용으로 만든 가상의 내용입니다.
 
@@ -79,7 +79,22 @@ python example/build_example.py
 ```
 
 `design-tone.md` 맨 아래 JSON 값(글자 크기, 여백 등)을 바꾸고 다시 실행하면 참고 슬라이드와 덱이 함께 바뀝니다. 실행이 끝나면 두 파일을 다시 열어 여백·12단 그리드·글자 크기·색·강조 횟수가 규칙 안에 있는지 검사합니다.
-PNG는 Pretendard를 설치한 환경에서 LibreOffice로 렌더링했습니다(`soffice --headless --convert-to pdf` → `pdftoppm -png`). 이때 LibreOffice가 한글과 숫자·영문 사이에 자동으로 넣는 간격은 꺼 두었습니다.
+PNG는 Pretendard를 설치한 환경에서 [`example/render.py`](example/render.py)로 렌더링했습니다(LibreOffice로 pdf 변환 → `pdftoppm -png`). 이때 LibreOffice가 한글과 숫자·영문 사이에 자동으로 넣는 간격은 꺼 둡니다.
+
+### 웹 화면으로 보기
+
+위 GIF는 이 예제를 한 화면에서 눌러 보는 로컬 웹 화면을 녹화한 것입니다. 표준 라이브러리 `http.server`와 HTML 한 장으로 되어 있습니다.
+
+```
+pip install python-pptx
+python3 example/web.py      # 브라우저에서 http://127.0.0.1:8000
+```
+
+- **기준 보기**: `design-tone.md`(직접 작성한 Step 1 결과 예시)의 값을 보여 줍니다. 참고 슬라이드에서 기준을 자동으로 뽑는 기능은 아닙니다.
+- **덱 만들기**: `build_example.py`를 실제로 실행하고 그 규칙 검사 결과를 보여 줍니다. LibreOffice(Impress)와 `pdftoppm`이 있으면 `render.py`로 슬라이드 이미지를 새로 만들고, 없으면 저장소에 있는 렌더 이미지를 보여 준다고 화면에 적습니다.
+- **PPTX 받기**: 만든 `deck.pptx`를 내려받습니다. 텍스트 상자·차트·발표자 노트 수는 python-pptx로 파일을 다시 열어 센 값입니다.
+
+GIF는 [`scripts/demo/record.sh`](scripts/demo/record.sh)로 다시 만들 수 있습니다(Playwright로 위 순서대로 눌러 프레임을 찍고 Pillow로 묶음). GIF에서는 만드는 중 화면을 1초 정도로 줄였습니다.
 
 ## 팁
 
