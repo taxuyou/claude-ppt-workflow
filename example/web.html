@@ -6,12 +6,12 @@
 <title>claude-ppt-workflow</title>
 <style>
   :root {
-    --fg: #1f2328; --sub: #6e7781; --line: #d0d7de; --soft: #f6f8fa;
-    --ok: #1a7f37; --err: #cf222e; --link: #0969da;
+    --fg: #33291f; --sub: #75664f; --line: #d8ccb7; --soft: #ede4d3; --bg: #f6f0e4;
+    --ok: #1a7f37; --err: #cf222e; --link: #4a3a2c;
   }
   * { box-sizing: border-box; }
   body {
-    margin: 0; background: #ffffff; color: var(--fg);
+    margin: 0; background: var(--bg); color: var(--fg);
     font: 16px/1.5 Pretendard, -apple-system, "Noto Sans KR", sans-serif;
   }
   main { max-width: 1000px; margin: 0 auto; padding: 18px 24px 20px; }
@@ -29,7 +29,7 @@
     border: 1px solid var(--line); background: var(--soft); color: var(--fg); cursor: pointer; text-decoration: none;
   }
   button:hover, .btn:hover { border-color: var(--sub); }
-  .primary { background: var(--link); border-color: var(--link); color: #ffffff; }
+  .primary { background: var(--link); border-color: var(--link); color: var(--bg); }
   .primary:hover { border-color: var(--fg); }
   button:disabled, .btn.off { background: var(--soft); border-color: var(--line); color: var(--sub); cursor: default; pointer-events: none; }
 
@@ -49,7 +49,7 @@
   .thumbs { display: grid; grid-template-columns: repeat(3, 240px); gap: 20px; }
   .thumb { width: 240px; height: 135px; border-radius: 8px; border: 1px dashed var(--line); background: var(--soft); padding: 0; overflow: hidden; }
   .thumb img { width: 100%; height: 100%; display: block; }
-  .thumb.ready { border: 1px solid var(--line); background: #ffffff; cursor: zoom-in; }
+  .thumb.ready { border: 1px solid var(--line); background: var(--bg); cursor: zoom-in; }
   .thumb.ready:hover { border-color: var(--link); box-shadow: 0 0 0 1px var(--link); }
   .result { margin-top: 12px; min-height: 54px; }
   .check { font-size: 20px; line-height: 30px; font-weight: 700; }
@@ -63,7 +63,7 @@
   .count { font-size: 20px; line-height: 30px; font-weight: 700; }
 
   /* 크게 보기 */
-  #zoom { position: fixed; inset: 0; background: #ffffff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; cursor: zoom-out; }
+  #zoom { position: fixed; inset: 0; background: var(--bg); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; cursor: zoom-out; }
   #zoom[hidden] { display: none; }
   #zoom img { width: min(calc(100vw - 24px), calc((100vh - 52px) * 16 / 9)); border: 1px solid var(--line); }
 
