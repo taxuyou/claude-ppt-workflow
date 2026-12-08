@@ -2,7 +2,9 @@
 
 참고 PPT의 **디자인톤을 추출**해서, 내 영역의 슬라이드를 디자인하고, 최종적으로 **`.pptx` 파일로 내보내는** 3단계 워크플로우입니다.
 
-![예제 웹 화면: 참고 슬라이드의 기준을 펼치고, 덱 만들기를 눌러 3장과 규칙 검사 통과를 확인한 뒤, 슬라이드를 크게 보고 PPTX를 받는 과정](docs/demo.gif)
+![예제 출력 슬라이드 1/3: 사내 도서 추천 서비스 개선안 현황 — 핵심 지표 19%, 원인 요약, 월별 클릭률 막대 차트](example/output/slide-1.png)
+
+<sub>예제 덱(<code>example/output/deck.pptx</code>) 1/3장 실제 렌더 결과(1280×720, 가상 데이터). 전체 3장은 <a href="example/output/"><code>example/output/</code></a>에 있습니다.</sub>
 
 ```
 [참고 PPT] --(/design)--> [디자인톤/디자인 시스템] --(슬라이드 생성)--> [아티팩트 Deck] --(pptx skill)--> [발표용 .pptx]
@@ -83,7 +85,7 @@ PNG는 Pretendard를 설치한 환경에서 [`example/render.py`](example/render
 
 ### 웹 화면으로 보기
 
-위 GIF는 이 예제를 한 화면에서 눌러 보는 로컬 웹 화면을 녹화한 것입니다. 표준 라이브러리 `http.server`와 HTML 한 장으로 되어 있습니다.
+이 예제를 한 화면에서 눌러 보는 로컬 웹 화면도 함께 들어 있습니다. 표준 라이브러리 `http.server`와 HTML 한 장으로 되어 있습니다.
 
 ```
 pip install python-pptx
@@ -93,8 +95,6 @@ python3 example/web.py      # 브라우저에서 http://127.0.0.1:8000
 - **기준 보기**: `design-tone.md`(직접 작성한 Step 1 결과 예시)의 값을 보여 줍니다. 참고 슬라이드에서 기준을 자동으로 뽑는 기능은 아닙니다.
 - **덱 만들기**: `build_example.py`를 실제로 실행하고 그 규칙 검사 결과를 보여 줍니다. LibreOffice(Impress)와 `pdftoppm`이 있으면 `render.py`로 슬라이드 이미지를 새로 만들고, 없으면 저장소에 있는 렌더 이미지를 보여 준다고 화면에 적습니다.
 - **PPTX 받기**: 만든 `deck.pptx`를 내려받습니다. 텍스트 상자·차트·발표자 노트 수는 python-pptx로 파일을 다시 열어 센 값입니다.
-
-GIF는 [`scripts/demo/record.sh`](scripts/demo/record.sh)로 다시 만들 수 있습니다(Playwright로 위 순서대로 눌러 프레임을 찍고 Pillow로 묶음). GIF에서는 만드는 중 화면을 1초 정도로 줄였습니다.
 
 ## 팁
 
